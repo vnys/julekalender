@@ -1,0 +1,6 @@
+# Private calendar keys and texts: never commit
+julekalender-private-do-not-upload.zip
+private/
+*private*.zip
+
+.DS_Store
