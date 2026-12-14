@@ -121,6 +121,8 @@ function reveal(instant) {
   const treat = data.treat && data.treat[current >= 17 && data.treat.later ? 'later' : 'now'];
   $('treat').hidden = !treat;
   if (treat) { $('ttitle').textContent = treat[0]; $('ttext').textContent = treat[1]; }
+  // the sweets card takes room from the window, so fit again once it shows
+  fitLetter($('letter').querySelector('p'));
 }
 function openWindow(num) {
   current = num;
@@ -141,7 +143,15 @@ function openWindow(num) {
   canvas.hidden = false; canvas.style.opacity = 1; canvas.style.pointerEvents = '';
   $('reveal').hidden = false; $('scratchhint').hidden = false; $('treat').hidden = true;
   if (opened().includes(num)) reveal(true); else paintFrost();
+  fitLetter(p);
+  document.fonts.ready.then(() => fitLetter(p));
   $('wtitle').focus({ preventScroll: true });
+}
+// shrink long letters a little so nothing hides below the fold
+function fitLetter(p) {
+  const box = p.closest('.scroll');
+  p.style.fontSize = '';
+  for (let size = parseFloat(getComputedStyle(p).fontSize); size > 14 && box.scrollHeight > box.clientHeight; size -= .5) p.style.fontSize = size - .5 + 'px';
 }
 $('reveal').onclick = () => reveal();
 $('back').onclick = () => { $('window').hidden = true; $('house').hidden = false; renderHouse(); };
