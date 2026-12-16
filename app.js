@@ -118,7 +118,7 @@ function reveal(instant) {
   $('scratchhint').hidden = true; $('reveal').hidden = true;
   $('letter').removeAttribute('aria-hidden');
   $('whint').textContent = t.opened(current);
-  const treat = data.treat && data.treat[current >= 17 && data.treat.later ? 'later' : 'now'];
+  const treat = data.treat && data.treat[current >= 18 && data.treat.later ? 'later' : 'now'];
   $('treat').hidden = !treat;
   if (treat) { $('ttitle').textContent = treat[0]; $('ttext').textContent = treat[1]; }
   // the sweets card takes room from the window, so fit again once it shows
