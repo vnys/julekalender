@@ -6,11 +6,13 @@ personal link whose `#key` decrypts their own file in `data/`.
 
 ## Repo layout
 
-- `main`: the working branch. The website lives in `site/`.
-- `www`: the website at the root. GitHub Pages builds from the root of this branch.
-  Never edit `www` by hand: it is generated from `site/` with `git subtree`.
-- `site/.nojekyll` stops GitHub Pages from building the site with Jekyll. Keep it.
-- `site/CNAME` holds the custom domain `julekalender.nystad.net`. Keep it.
+- `main`: the only branch you work on. The website lives in `site/`.
+- `.github/workflows/deploy.yml` publishes `site/` to GitHub Pages. It runs on
+  every push to `main` that changes `site/` or the workflow itself, so publishing
+  is automatic: pushing `main` is enough.
+- The custom domain `julekalender.nystad.net` and "Enforce HTTPS" are set in the
+  repo's Pages settings. `site/CNAME` and `site/.nojekyll` are left over from the
+  old branch-based publishing; keep them.
 - `julekalender-site.zip` is the original export from Claude Design.
 
 ## Never commit
@@ -39,7 +41,6 @@ personal link whose `#key` decrypts their own file in `data/`.
 ```bash
 git clone git@github.com:vnys/julekalender.git
 cd julekalender
-git fetch origin www
 ```
 
 ## Daily update routine
@@ -57,14 +58,9 @@ with new `data/*.bin` files and sometimes `app.js` and `style.css`.
    any code or CSS change. Add or change nothing else.
 4. Stage only those files (`git add site/...`, never `git add -A`), check
    `git status`, then commit on `main`. End the message with the attribution line.
-5. Push `main`: `git push origin main`.
-6. Publish to the website by updating `www` from `site/`:
-
-   ```bash
-   git subtree push --prefix site origin www
-   ```
-
-7. Check the deployment:
+5. Push `main`: `git push origin main`. This publishes the website: the push
+   starts the "Deploy site to GitHub Pages" workflow.
+6. Check the deployment:
 
    ```bash
    gh run list -R vnys/julekalender -L 1
@@ -75,5 +71,8 @@ with new `data/*.bin` files and sometimes `app.js` and `style.css`.
    `curl -s https://julekalender.nystad.net/data/<name>.bin | shasum` against
    `shasum site/data/<name>.bin`.
 
-8. Tell the user what changed, the commit id, and that the deploy succeeded.
+   To publish again without a new commit:
+   `gh workflow run deploy.yml -R vnys/julekalender`.
+
+7. Tell the user what changed, the commit id, and that the deploy succeeded.
    Leave the update zip in place; it stays uncommitted.
