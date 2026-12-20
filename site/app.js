@@ -124,6 +124,21 @@ function reveal(instant) {
   // the sweets card takes room from the window, so fit again once it shows
   fitLetter($('letter').querySelector('p'));
 }
+// Turns bare web addresses (like example.org) into safe links; everything else stays plain text.
+function linkify(el, text) {
+  const re = /\b((?:[a-z0-9-]+\.)+(?:xyz|org|com|net|no|io|dev|app))(?![a-z0-9-])/gi;
+  let last = 0, m;
+  while ((m = re.exec(text))) {
+    el.append(text.slice(last, m.index));
+    const a = document.createElement('a');
+    a.textContent = m[1]; a.href = 'https://' + m[1];
+    a.target = '_blank'; a.rel = 'noopener noreferrer';
+    el.append(a);
+    last = m.index + m[0].length;
+  }
+  el.append(text.slice(last));
+}
+
 function openWindow(num) {
   current = num;
   $('house').hidden = true; $('window').hidden = false;
@@ -131,7 +146,7 @@ function openWindow(num) {
   $('whint').textContent = t.scratchHint;
   $('letter').innerHTML = '';
   const p = document.createElement('p'), s = document.createElement('strong');
-  p.textContent = data.texts[num] || t.soon;
+  linkify(p, data.texts[num] || t.soon);
   s.textContent = data.texts[num] ? data.sign : '';
   const head = data.heads && data.heads[num];
   if (head) { const h = document.createElement('h3'); h.textContent = head; $('letter').append(h); }
